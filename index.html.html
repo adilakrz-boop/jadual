@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jadual Latihan Anak</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* VOICE: mesra, ceria tapi kemas — alat harian untuk anak & ibu bapa
+   IDEA: kad jadual sekolah yang ditampal di peti sejuk, dengan pelekat tanda siap
+   PICTURE: senarai hari ini dengan masa besar tergantung + cincin kemajuan
+   COLOUR and TYPE: krim hangat, oren matahari, teal; Baloo 2 + Nunito
+   LAYOUT: tab Hari Ini / Jadual / Laporan, satu lajur tenang, tindan di telefon */
+:root{color-scheme:light dark;--bg:light-dark(#fff6e8,#16130e);--card:light-dark(#fff,#221d16);--ink:light-dark(#1d2433,#f4ede2);--mut:light-dark(#6b6457,#b6ab97);--line:light-dark(#f0e2cc,#3a3226);--or:light-dark(#f26b0f,#ff8a33);--tl:light-dark(#17807f,#4cc3c3);--soft:light-dark(#ffe9cf,#3a2a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(30px,6vw,46px);text-wrap:balance}h2{font-size:24px;margin-bottom:12px}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,40px) max(4vw,16px) 60px}
+header{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.sub{color:var(--mut);font-size:14px}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:5px;border-radius:16px;margin-bottom:20px}
+.tabs button{flex:1;border:0;background:none;font:700 16px Nunito,sans-serif;color:var(--ink);min-height:44px;border-radius:12px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);box-shadow:0 2px 6px #0002;color:var(--or)}
+button,input,select{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(16px,3vw,24px);box-shadow:0 6px 0 var(--line)}
+.top{display:grid;grid-template-columns:130px minmax(0,1fr);gap:20px;align-items:center;margin-bottom:18px}
+.ring{width:130px;height:130px;position:relative}.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 32px "Baloo 2",sans-serif}
+.dnav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ib{min-width:44px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.list{list-style:none;margin:0;padding:0}
+.it{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-top:1px dashed var(--line)}
+.it:first-child{border-top:0}
+.tm{font:800 22px "Baloo 2",sans-serif;white-space:nowrap;color:var(--tl)}
+.tt{font-weight:700;font-size:17px}.it.done .tt{text-decoration:line-through;color:var(--mut)}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;color:#fff;margin-right:6px}
+.meta{font-size:13px;color:var(--mut)}
+.tick{width:52px;height:52px;border-radius:50%;border:3px solid var(--or);background:none;cursor:pointer;font-size:24px;color:#fff;transition:transform .15s}
+.it.done .tick{background:var(--or)}.tick:disabled{opacity:.35;cursor:not-allowed}
+.tick:active{transform:scale(.9)}
+.empty{color:var(--mut);padding:20px 0;text-align:center}
+.days{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.days button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.days button[aria-pressed=true]{background:var(--tl);color:#fff;border-color:var(--tl)}
+.acts{display:flex;gap:6px}.sm{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:14px}
+.sm.warn{color:#c2410c;border-color:#f3b18a}
+form{display:grid;gap:12px;margin-top:20px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label{font-size:14px;font-weight:700;display:grid;gap:4px}
+input,select{min-height:44px;font-size:16px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.dchk{display:flex;flex-wrap:wrap;gap:6px}.dchk label{display:flex;align-items:center;gap:6px;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:40px}
+.dchk input{min-height:auto;width:18px;height:18px}
+.pri{min-height:48px;border:0;border-radius:14px;background:var(--or);color:#fff;font-weight:800;font-size:17px;cursor:pointer;padding:0 20px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.st{background:var(--soft);border-radius:16px;padding:14px}.st .big{font-size:clamp(26px,6vw,36px)}.st div:last-child{font-size:13px;color:var(--mut)}
+.bar{display:grid;grid-template-columns:92px minmax(0,1fr) 54px;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.bar i{display:block;height:14px;border-radius:9px;background:var(--line);overflow:hidden}.bar i span{display:block;height:100%;background:var(--tl);border-radius:9px}
+.bar em{font-style:normal;text-align:right;font-weight:700;white-space:nowrap}
+.log li{padding:8px 0;border-top:1px dashed var(--line);font-size:14px}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+#sync{font-size:13px;font-weight:700;color:var(--tl)}
+@media(max-width:600px){.top{grid-template-columns:100px minmax(0,1fr)}.ring{width:100px;height:100px}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.row label:first-child{grid-column:1/-1}.it{grid-template-columns:58px minmax(0,1fr) auto}.tm{font-size:19px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div><h1 id="ttl">Jadual Latihan</h1><div class="sub" id="today"></div></div><div id="sync"></div></header>
+<div class="tabs" role="tablist">
+<button role="tab" data-v="hari" aria-selected="true">Hari Ini</button>
+<button role="tab" data-v="jadual" aria-selected="false">Jadual</button>
+<button role="tab" data-v="laporan" aria-selected="false">Laporan</button>
+</div>
+<main id="app"></main>
+</div>
+<script type="application/json" id="data">{"v":1,"name":"Aisyah","items":[{"id":"a1","time":"06:30","title":"Solat Subuh & mengaji","cat":"Agama","mins":20,"days":[0,1,2,3,4,5,6]},{"id":"a2","time":"15:00","title":"Kerja sekolah","cat":"Belajar","mins":45,"days":[1,2,3,4,5]},{"id":"a3","time":"16:30","title":"Latihan bola sepak","cat":"Sukan","mins":60,"days":[2,4]},{"id":"a4","time":"09:00","title":"Kelas berenang","cat":"Sukan","mins":60,"days":[6]},{"id":"a5","time":"21:00","title":"Ulang kaji Matematik","cat":"Belajar","mins":30,"days":[1,3]},{"id":"a6","time":"20:30","title":"Membaca buku cerita","cat":"Belajar","mins":30,"days":[0,1,2,3,4,5,6]},{"id":"a7","time":"10:00","title":"Latihan piano","cat":"Kemahiran","mins":30,"days":[0,6]}],"done":{}}</script>
+<script>
+{
+const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML.replace(/^<html[^>]*>/,'<html lang="ms">');
+const DN=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const BL=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const CAT={Belajar:'#3b6ff5',Sukan:'#ef6a10',Agama:'#17807f',Kemahiran:'#a24fcf',Rehat:'#d4a106',Lain:'#7d7363'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const fmt=d=>DN[d.getDay()]+', '+d.getDate()+' '+BL[d.getMonth()]+' '+d.getFullYear();
+const hm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+let S=JSON.parse(document.getElementById('data').textContent);
+S.done=S.done||{};
+const app=document.getElementById('app'),sync=document.getElementById('sync');
+let view='hari',cur=new Date(),selDay=new Date().getDay(),editId=null,confirmId=null,art=null,timer=null;
+
+const itemsFor=d=>S.items.filter(i=>i.days.includes(d.getDay())).sort((a,b)=>a.time.localeCompare(b.time));
+const isFuture=d=>key(d)>key(new Date());
+
+function save(){
+  S.v=(S.v||0)+1;
+  try{localStorage.setItem('jla',JSON.stringify(S))}catch(e){}
+  if(art){clearTimeout(timer);sync.textContent='Menyimpan…';timer=setTimeout(pub,1200)}
+  render();
+}
+async function pub(){
+  const json=JSON.stringify(S).replace(/</g,'\\u003c');
+  const html=SRC.replace(/(<script type="application\/json" id="data">)[\s\S]*?(<\/script>)/,(m,a,b)=>a+json+b);
+  try{await art.publish(html)}catch(e){sync.textContent=e&&String(e.message||e).includes('not_')?'Paparan sahaja':'Tidak dapat disimpan'}
+}
+function setSync(){sync.textContent=art?'✓ Disegerakkan untuk semua peranti':'Disimpan dalam peranti ini'}
+
+function ring(p){const C=2*Math.PI*52;return `<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="var(--or)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg><b>${Math.round(p*100)}%</b></div>`}
+
+function vHari(){
+  const its=itemsFor(cur),dn=S.done[key(cur)]||{},n=its.filter(i=>dn[i.id]).length,fut=isFuture(cur);
+  const mins=its.filter(i=>dn[i.id]).reduce((s,i)=>s+(+i.mins||0),0);
+  const isToday=key(cur)===key(new Date());
+  return `<div class="top">${ring(its.length?n/its.length:0)}<div>
+   <div class="big" style="font-size:26px">${n} / ${its.length} aktiviti siap</div>
+   <div class="sub">${mins} minit latihan · ${isToday?'Hari ini':esc(fmt(cur))}</div>
+   <div class="dnav" style="margin-top:10px"><button class="ib" data-nav="-1" aria-label="Hari sebelum">‹</button><button class="ib" data-nav="0" style="padding:0 12px">Hari ini</button><button class="ib" data-nav="1" aria-label="Hari seterusnya">›</button></div>
+  </div></div>
+  <div class="card"><ul class="list">${its.length?its.map(i=>{const t=dn[i.id];return `<li class="it${t?' done':''}">
+   <div class="tm">${esc(i.time)}</div>
+   <div><div class="tt">${esc(i.title)}</div><div class="meta"><span class="chip" style="background:${CAT[i.cat]||CAT.Lain}">${esc(i.cat)}</span>${+i.mins||0} min${t?' · siap '+hm(t):''}</div></div>
+   <button class="tick" data-tick="${esc(i.id)}" ${fut?'disabled':''} aria-label="Tanda ${esc(i.title)} siap">${t?'✓':''}</button></li>`}).join(''):'<li class="empty">Tiada aktiviti pada hari ini. Tambah di tab Jadual.</li>'}</ul></div>
+  ${fut?'<p class="note">Hari akan datang — aktiviti boleh ditanda pada hari tersebut.</p>':''}`;
+}
+
+function vJadual(){
+  const its=S.items.filter(i=>i.days.includes(selDay)).sort((a,b)=>a.time.localeCompare(b.time));
+  const e=editId?S.items.find(i=>i.id===editId):null;
+  const fd=e?e.days:[selDay];
+  return `<div class="days">${DN.map((d,k)=>`<button data-day="${k}" aria-pressed="${k===selDay}">${d}</button>`).join('')}</div>
+  <div class="card"><h2>Jadual ${DN[selDay]}</h2><ul class="list">${its.length?its.map(i=>`<li class="it">
+   <div class="tm">${esc(i.time)}</div>
+   <div><div class="tt">${esc(i.title)}</div><div class="meta"><span class="chip" style="background:${CAT[i.cat]||CAT.Lain}">${esc(i.cat)}</span>${+i.mins||0} min · ${i.days.length===7?'Setiap hari':i.days.map(d=>DN[d].slice(0,3)).join(', ')}</div></div>
+   <div class="acts"><button class="sm" data-edit="${esc(i.id)}">Ubah</button><button class="sm warn" data-del="${esc(i.id)}">${confirmId===i.id?'Pasti?':'Padam'}</button></div></li>`).join(''):'<li class="empty">Belum ada aktiviti untuk hari ini.</li>'}</ul>
+  <form id="f"><h2 style="margin:8px 0 0">${e?'Ubah aktiviti':'Tambah aktiviti'}</h2>
+   <div class="row"><label>Aktiviti<input id="f-title" required maxlength="60" value="${e?esc(e.title):''}" placeholder="cth. Latihan badminton"></label>
+   <label>Masa<input id="f-time" type="time" required value="${e?esc(e.time):'16:00'}"></label>
+   <label>Minit<input id="f-mins" type="number" min="5" max="300" step="5" value="${e?+e.mins:30}"></label></div>
+   <label>Kategori<select id="f-cat">${Object.keys(CAT).map(c=>`<option${e&&e.cat===c?' selected':''}>${c}</option>`).join('')}</select></label>
+   <div><div style="font-size:14px;font-weight:700;margin-bottom:4px">Hari</div><div class="dchk">${DN.map((d,k)=>`<label><input type="checkbox" value="${k}" ${fd.includes(k)?'checked':''}>${d}</label>`).join('')}</div></div>
+   <div class="acts"><button class="pri" type="submit">${e?'Simpan perubahan':'+ Tambah'}</button>${e?'<button class="sm" type="button" id="cancel">Batal</button>':''}</div>
+  </form></div>
+  <div class="card" style="margin-top:18px"><label>Nama anak<input id="nm" value="${esc(S.name)}" maxlength="30"></label></div>`;
+}
+
+function vLaporan(){
+  const days=[];let totalI=0,totalD=0,mins=0,streak=0,counting=true;
+  for(let k=0;k<7;k++){const d=new Date();d.setDate(d.getDate()-k);const its=itemsFor(d),dn=S.done[key(d)]||{};const n=its.filter(i=>dn[i.id]).length;
+    days.push({d,n,t:its.length});totalI+=its.length;totalD+=n;mins+=its.filter(i=>dn[i.id]).reduce((s,i)=>s+(+i.mins||0),0);}
+  for(let k=0;k<60&&counting;k++){const d=new Date();d.setDate(d.getDate()-k);const its=itemsFor(d),dn=S.done[key(d)]||{};
+    if(!its.length)continue;if(its.every(i=>dn[i.id]))streak++;else if(k>0)counting=false;}
+  const log=[];for(const [dk,o] of Object.entries(S.done))for(const [id,ts] of Object.entries(o)){const i=S.items.find(x=>x.id===id);if(i)log.push({ts,t:i.title})}
+  log.sort((a,b)=>b.ts-a.ts);
+  return `<div class="stats"><div class="st"><div class="big">${totalI?Math.round(totalD/totalI*100):0}%</div><div>Siap 7 hari lepas</div></div>
+  <div class="st"><div class="big">${Math.round(mins/6)/10} j</div><div>Masa latihan</div></div>
+  <div class="st"><div class="big">${streak}</div><div>Hari berturut 100%</div></div></div>
+  <div class="card"><h2>7 hari terakhir</h2>${days.map(x=>`<div class="bar"><span>${DN[x.d.getDay()].slice(0,3)} ${x.d.getDate()} ${BL[x.d.getMonth()]}</span><i><span style="width:${x.t?x.n/x.t*100:0}%"></span></i><em>${x.n}/${x.t}</em></div>`).join('')}</div>
+  <div class="card" style="margin-top:18px"><h2>Rekod terkini</h2><ul class="list log">${log.slice(0,15).map(l=>{const d=new Date(l.ts);return `<li><b>${esc(l.t)}</b><br><span class="meta">${esc(fmt(d))} · ${hm(l.ts)}</span></li>`}).join('')||'<li class="empty">Belum ada aktiviti ditanda.</li>'}</ul></div>
+  <p class="note">Laporan dikira mengikut jadual semasa. Jadual contoh boleh diubah atau dipadam di tab Jadual.</p>`;
+}
+
+function render(){
+  document.getElementById('ttl').textContent='Jadual '+S.name;
+  document.getElementById('today').textContent=fmt(new Date());
+  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+  app.innerHTML=view==='hari'?vHari():view==='jadual'?vJadual():vLaporan();
+}
+
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;editId=null;confirmId=null;render()});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.nav!==undefined){const n=+b.dataset.nav;if(n===0)cur=new Date();else{cur=new Date(cur);cur.setDate(cur.getDate()+n)}render()}
+  else if(b.dataset.tick){const k=key(cur),o=S.done[k]=S.done[k]||{},id=b.dataset.tick;if(o[id])delete o[id];else o[id]=Date.now();if(!Object.keys(o).length)delete S.done[k];save()}
+  else if(b.dataset.day!==undefined){selDay=+b.dataset.day;confirmId=null;render()}
+  else if(b.dataset.edit){editId=b.dataset.edit;render();document.getElementById('f-title').focus()}
+  else if(b.dataset.del){const id=b.dataset.del;if(confirmId===id){S.items=S.items.filter(i=>i.id!==id);confirmId=null;if(editId===id)editId=null;save()}else{confirmId=id;render()}}
+  else if(b.id==='cancel'){editId=null;render()}
+});
+app.addEventListener('submit',e=>{
+  e.preventDefault();
+  const days=[...app.querySelectorAll('.dchk input:checked')].map(c=>+c.value);
+  if(!days.length){app.querySelector('.dchk').style.outline='2px solid #c2410c';return}
+  const it={time:document.getElementById('f-time').value,title:document.getElementById('f-title').value.trim(),cat:document.getElementById('f-cat').value,mins:Math.max(5,+document.getElementById('f-mins').value||30),days};
+  if(!it.title)return;
+  if(editId){Object.assign(S.items.find(i=>i.id===editId),it);editId=null}
+  else S.items.push({id:'i'+Date.now().toString(36),...it});
+  save();
+});
+app.addEventListener('change',e=>{if(e.target.id==='nm'){const v=e.target.value.trim();if(v){S.name=v;save()}}});
+
+render();
+const fallback=()=>{try{const l=JSON.parse(localStorage.getItem('jla')||'null');if(l&&(l.v||0)>(S.v||0)){S=l;render()}}catch(e){}setSync()};
+if(window.claude&&claude.use)claude.use('artifact').then(a=>{art=a;if(!a)fallback();else setSync()}).catch(fallback);else fallback();
+setInterval(()=>{if(view==='hari'&&key(new Date())!==document.getElementById('today').dataset.k){document.getElementById('today').dataset.k=key(new Date());render()}},60000);
+}
+</script>
+</body>
+</html>
